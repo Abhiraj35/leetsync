@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode GitHub Sync — Settings</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="options-wrap">
+    <header class="options-header">
+      <div class="logo">LC</div>
+      <div>
+        <h1>LeetCode GitHub Sync</h1>
+        <div class="sub">Automatically push your LeetCode solutions to GitHub</div>
+      </div>
+    </header>
+
+    <!-- Privacy -->
+    <section class="card privacy-card">
+      <h2>Privacy and data use</h2>
+      <p class="card-desc">
+        This extension reads your LeetCode submission data so it can create files in the GitHub repository you choose.
+        Your GitHub token is stored locally in this Chrome profile and is sent only to GitHub.
+        LeetCode submission data is sent only to your selected GitHub repository.
+      </p>
+      <label class="check-row privacy-consent">
+        <input type="checkbox" id="privacyAccepted" />
+        <div>
+          <div class="lbl">I understand and agree to this data use</div>
+          <div class="desc">Syncing stays paused until you check this box.</div>
+        </div>
+      </label>
+      <a href="privacy.html" target="_blank" rel="noopener" class="privacy-link">Read the privacy policy</a>
+    </section>
+
+    <!-- Connection -->
+    <section class="card">
+      <h2>GitHub connection</h2>
+      <p class="card-desc">Connect with a Personal Access Token. The token is stored locally on your device and never sent anywhere except github.com.</p>
+
+      <div class="field">
+        <label>Personal Access Token</label>
+        <div class="input-group">
+          <input type="password" id="token" placeholder="github_pat_… or ghp_…" autocomplete="off" />
+          <button class="btn" id="testBtn">Test</button>
+        </div>
+        <div class="hint">
+          Create a token at
+          <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens</a>
+          with <b>Contents (read &amp; write)</b> and <b>Metadata (read)</b> repository permissions.
+          Classic tokens need the <b>repo</b> scope.
+        </div>
+        <div id="userPill" style="margin-top:10px; display:none;"></div>
+      </div>
+    </section>
+
+    <!-- Repository -->
+    <section class="card">
+      <h2>Repository</h2>
+      <p class="card-desc">Where your solutions will be pushed. A folder <code>problems/&lt;number&gt;-&lt;slug&gt;/</code> is created for each problem.</p>
+
+      <div class="field">
+        <label>Repository name</label>
+        <input type="text" id="repoName" placeholder="leetcode-solutions" />
+      </div>
+
+      <div class="field">
+        <label>Branch</label>
+        <input type="text" id="branch" placeholder="main" />
+        <div class="hint">If this branch doesn't exist yet, the repo's default branch is used instead.</div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="createRepo" />
+        <div>
+          <div class="lbl">Create the repo automatically if it doesn't exist</div>
+          <div class="desc">A fresh private repo with a README will be created on first sync.</div>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="repoPrivate" />
+        <div>
+          <div class="lbl">Make auto-created repos private</div>
+          <div class="desc">Recommended — keep your solutions to yourself unless you want to share.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sync behavior -->
+    <section class="card">
+      <h2>Sync behaviour</h2>
+      <p class="card-desc">Control what gets pushed and how it's organised.</p>
+
+      <div class="check-row">
+        <input type="checkbox" id="autoPush" />
+        <div>
+          <div class="lbl">Auto-push on submit</div>
+          <div class="desc">When enabled, the extension pushes automatically. Turn off to pause syncing.</div>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="pushOnlyAccepted" />
+        <div>
+          <div class="lbl">Only push accepted solutions</div>
+          <div class="desc">Skip wrong answers, compile errors and time-limit submissions.</div>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="includeExamples" />
+        <div>
+          <div class="lbl">Include examples in the README</div>
+          <div class="desc">Extract example test cases from the problem statement.</div>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="includeTags" />
+        <div>
+          <div class="lbl">Include topic tags</div>
+          <div class="desc">Add the LeetCode topic tags (arrays, dynamic programming, …) to the README.</div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:14px;">
+        <label>Folder structure</label>
+        <select id="folderStructure">
+          <option value="numbered">Numbered — problems/0001-two-sum/</option>
+          <option value="flat">Flat — problems/two-sum/</option>
+          <option value="difficulty">By difficulty — problems/easy/0001-two-sum/</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="actions-bar">
+      <button class="btn" id="resetBtn">Reset</button>
+      <button class="btn primary" id="saveBtn">Save settings</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="options.js" type="module"></script>
+</body>
+</html>

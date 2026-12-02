@@ -1,0 +1,8 @@
+{
+  "tool": "node:test",
+  "additionalTools": [],
+  "e2eTool": null,
+  "testDir": "test",
+  "filePattern": "test/**/*.test.js",
+  "packageManager": "npm"
+}

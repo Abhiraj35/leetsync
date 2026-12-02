@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode GitHub Sync</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="popup">
+    <header class="popup-header">
+      <div class="logo">LC</div>
+      <div>
+        <h1>LeetCode GitHub Sync</h1>
+        <div class="sub" id="statusSub">Checking status…</div>
+      </div>
+    </header>
+
+    <div class="popup-body">
+      <div class="status-card">
+        <div class="status-dot" id="statusDot"></div>
+        <div style="flex:1">
+          <div class="label" id="statusLabel">Loading…</div>
+          <div class="meta" id="statusMeta"></div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat">
+          <div class="num" id="totalSynced">0</div>
+          <div class="lbl">Synced</div>
+        </div>
+        <div class="stat">
+          <div class="num" id="autoState">—</div>
+          <div class="lbl">Auto-push</div>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="lbl">Auto-push on submit</div>
+          <div class="desc">Push accepted solutions automatically</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="testBtn" style="flex:1">Test connection</button>
+        <button class="btn" id="importBtn" style="flex:1">Import past solutions</button>
+      </div>
+      <div id="testResult" style="display:none; font-size:11px; padding:8px 10px; border-radius:6px; line-height:1.5;"></div>
+
+      <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
+        <span>Recent activity</span>
+        <a href="#" id="showLog" style="font-size:10px; color:var(--accent); text-decoration:none; font-weight:600;">Debug log →</a>
+      </div>
+      <div class="history" id="historyList">
+        <div class="empty">No submissions synced yet.</div>
+      </div>
+
+      <div id="debugPanel" style="display:none;">
+        <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Debug log (newest first)</span>
+          <a href="#" id="clearLog" style="font-size:10px; color:var(--text-muted); text-decoration:none;">clear</a>
+        </div>
+        <div id="debugLog" style="max-height:220px; overflow-y:auto; background:var(--bg); border:1px solid var(--border-soft); border-radius:6px; padding:6px; font-family:monospace; font-size:10.5px; line-height:1.5;"></div>
+      </div>
+    </div>
+
+    <footer class="popup-footer">
+      <a href="#" id="openRepo" target="_blank" rel="noopener">View repo</a>
+      <a href="#" id="openOptions" class="primary">Settings</a>
+    </footer>
+  </div>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

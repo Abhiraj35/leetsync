@@ -1,0 +1,10 @@
+{
+  "name": "leetcode-github-sync",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "validate": "node scripts/validate-release.mjs",
+    "package": "npm run validate && npm test && node scripts/package-release.mjs"
+  }
+}
