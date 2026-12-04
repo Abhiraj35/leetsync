@@ -9,136 +9,313 @@
 <body>
   <div class="options-wrap">
     <header class="options-header">
-      <div class="logo">LC</div>
-      <div>
+      <div class="logo"><img src="icons/icon.svg" alt="" /></div>
+      <div class="brand">
+        <div class="eyebrow">Chrome Extension</div>
         <h1>LeetCode GitHub Sync</h1>
-        <div class="sub">Automatically push your LeetCode solutions to GitHub</div>
+        <div class="sub">Save accepted solutions, problem notes, and examples to your own GitHub repository.</div>
+      </div>
+      <div class="header-meta">
+        <span class="version-badge" data-version>v1.0.0</span>
+        <span class="status-badge"><span class="dot"></span> Local-only</span>
       </div>
     </header>
 
-    <!-- Privacy -->
-    <section class="card privacy-card">
-      <h2>Privacy and data use</h2>
-      <p class="card-desc">
-        This extension reads your LeetCode submission data so it can create files in the GitHub repository you choose.
-        Your GitHub token is stored locally in this Chrome profile and is sent only to GitHub.
-        LeetCode submission data is sent only to your selected GitHub repository.
-      </p>
-      <label class="check-row privacy-consent">
-        <input type="checkbox" id="privacyAccepted" />
-        <div>
-          <div class="lbl">I understand and agree to this data use</div>
-          <div class="desc">Syncing stays paused until you check this box.</div>
+    <nav class="options-nav" aria-label="Settings sections">
+      <a href="#privacy" class="active">Privacy</a>
+      <a href="#connection">GitHub</a>
+      <a href="#repository">Repository</a>
+      <a href="#sync">Sync</a>
+      <a href="#safety">Safety</a>
+    </nav>
+
+    <div class="options-layout">
+      <main class="options-main">
+        <!-- Privacy -->
+        <section class="card privacy-card" id="privacy">
+          <div class="card-head">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </span>
+            <div>
+              <h2>Privacy and data use</h2>
+              <p class="card-desc">
+                This extension reads your own LeetCode submission data so it can create files in the GitHub repository you choose.
+                Your GitHub token is stored locally in this Chrome profile and is sent only to GitHub. LeetCode data is sent only to your selected repository.
+              </p>
+            </div>
+          </div>
+
+          <label class="check-row privacy-consent">
+            <input type="checkbox" id="privacyAccepted" />
+            <div>
+              <div class="lbl">I understand and agree to this data use</div>
+              <div class="desc">Syncing stays paused until you check this box.</div>
+            </div>
+          </label>
+          <a href="privacy.html" target="_blank" rel="noopener" class="privacy-link">Read the privacy policy →</a>
+        </section>
+
+        <!-- Connection -->
+        <section class="card" id="connection">
+          <div class="card-head">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+              </svg>
+            </span>
+            <div>
+              <h2>GitHub connection</h2>
+              <p class="card-desc">
+                Connect with a GitHub Personal Access Token (PAT). The token is stored locally in this Chrome profile and is sent only to github.com.
+              </p>
+            </div>
+          </div>
+
+          <details class="token-guide" open>
+            <summary>How to create your token (step by step)</summary>
+            <div class="guide-body">
+              <p class="guide-lead">
+                <b>Recommended: a fine-grained token.</b> It can be limited to one repository.
+                For the safest setup, create the repository on GitHub first, then follow these steps.
+              </p>
+
+              <ol class="guide-steps">
+                <li>
+                  Open
+                  <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>
+                  and sign in.
+                </li>
+                <li>Give the token a name like <code>LeetCode GitHub Sync</code> and choose an expiration date.</li>
+                <li>Set <b>Resource owner</b> to your own account.</li>
+                <li>
+                  Under <b>Repository access</b>, choose <b>Only select repositories</b> and select the repo you want to sync to
+                  (for example <code>leetcode-solutions</code>).
+                </li>
+                <li>
+                  Under <b>Repository permissions</b>, use these settings:
+                  <table class="perm-table">
+                    <thead>
+                      <tr><th>Permission</th><th>Level</th><th>Why</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><b>Contents</b></td>
+                        <td>Read and write</td>
+                        <td>Create solution files and READMEs.</td>
+                      </tr>
+                      <tr>
+                        <td><b>Metadata</b></td>
+                        <td>Read-only</td>
+                        <td>Required by GitHub and selected automatically.</td>
+                      </tr>
+                      <tr>
+                        <td><b>Administration</b></td>
+                        <td>Read and write</td>
+                        <td>Only needed if you enable "Create the repo automatically" below.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </li>
+                <li>
+                  Click <b>Generate token</b> and copy the value. It starts with <code>github_pat_</code> and is shown only once.
+                </li>
+              </ol>
+
+              <p class="guide-note">
+                <b>Using "Create the repo automatically"?</b> The token must also be allowed to create repositories.
+                Choose <b>All repositories</b> for access and grant <b>Administration: Read and write</b>
+                (or <b>Repository creation: Read and write</b> if your account shows it).
+                Creating the repo manually and keeping the token limited to that one repo is safer.
+              </p>
+
+              <details class="token-guide nested">
+                <summary>Prefer a classic token?</summary>
+                <div class="guide-body">
+                  <ol class="guide-steps">
+                    <li>Open <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">github.com/settings/tokens/new</a>.</li>
+                    <li>Add a note and choose an expiration date.</li>
+                    <li>Select the <code>repo</code> scope for a private repo, or <code>public_repo</code> if the repo is public.</li>
+                    <li>Click <b>Generate token</b> and copy the <code>ghp_...</code> value.</li>
+                  </ol>
+                  <p class="guide-note">Classic tokens grant access to every repository you can access. A fine-grained token is safer.</p>
+                </div>
+              </details>
+            </div>
+          </details>
+
+          <div class="field">
+            <label for="token">Personal Access Token</label>
+            <div class="input-group">
+              <input type="password" id="token" placeholder="github_pat_… or ghp_…" autocomplete="off" spellcheck="false" />
+              <button class="btn" id="testBtn">Test</button>
+            </div>
+            <div class="hint">
+              Paste the token above, click <b>Test</b>, then choose your repository below and click <b>Save settings</b>.
+              Revoke a token any time at
+              <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a>.
+            </div>
+            <div id="userPill" style="display: none;"></div>
+          </div>
+        </section>
+
+        <!-- Repository -->
+        <section class="card" id="repository">
+          <div class="card-head">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+            </span>
+            <div>
+              <h2>Repository</h2>
+              <p class="card-desc">Where your solutions will be pushed. A folder <code>problems/&lt;number&gt;-&lt;slug&gt;/</code> is created for each problem.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="repoName">Repository name</label>
+            <input type="text" id="repoName" placeholder="leetcode-solutions" />
+          </div>
+
+          <div class="field">
+            <label for="branch">Branch</label>
+            <input type="text" id="branch" placeholder="main" />
+            <div class="hint">If this branch doesn't exist yet, the repo's default branch is used instead.</div>
+          </div>
+
+          <div class="check-row">
+            <input type="checkbox" id="createRepo" />
+            <div>
+              <div class="lbl">Create the repo automatically if it doesn't exist</div>
+              <div class="desc">A fresh private repo with a README will be created on first sync. Requires a token with Administration: Read and write (or Repository creation) and All repositories access.</div>
+            </div>
+          </div>
+
+          <div class="check-row">
+            <input type="checkbox" id="repoPrivate" />
+            <div>
+              <div class="lbl">Make auto-created repos private</div>
+              <div class="desc">Recommended — keep your solutions to yourself unless you want to share.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sync behavior -->
+        <section class="card" id="sync">
+          <div class="card-head">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 4v6h-6"></path>
+                <path d="M1 20v-6h6"></path>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path>
+                <path d="M20.49 15A9 9 0 0 1 5.64 18.36L1 14"></path>
+              </svg>
+            </span>
+            <div>
+              <h2>Sync behaviour</h2>
+              <p class="card-desc">Control what gets pushed and how it's organised.</p>
+            </div>
+          </div>
+
+          <div class="check-row">
+            <input type="checkbox" id="autoPush" />
+            <div>
+              <div class="lbl">Auto-push on submit</div>
+              <div class="desc">When enabled, the extension pushes automatically. Turn off to pause syncing.</div>
+            </div>
+          </div>
+
+          <div class="check-row">
+            <input type="checkbox" id="pushOnlyAccepted" />
+            <div>
+              <div class="lbl">Only push accepted solutions</div>
+              <div class="desc">Skip wrong answers, compile errors and time-limit submissions.</div>
+            </div>
+          </div>
+
+          <div class="check-row">
+            <input type="checkbox" id="includeExamples" />
+            <div>
+              <div class="lbl">Include examples in the README</div>
+              <div class="desc">Extract example test cases from the problem statement.</div>
+            </div>
+          </div>
+
+          <div class="check-row">
+            <input type="checkbox" id="includeTags" />
+            <div>
+              <div class="lbl">Include topic tags</div>
+              <div class="desc">Add the LeetCode topic tags (arrays, dynamic programming, …) to the README.</div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 14px;">
+            <label for="folderStructure">Folder structure</label>
+            <select id="folderStructure">
+              <option value="numbered">Numbered — problems/0001-two-sum/</option>
+              <option value="flat">Flat — problems/two-sum/</option>
+              <option value="difficulty">By difficulty — problems/easy/0001-two-sum/</option>
+            </select>
+          </div>
+        </section>
+
+        <div class="actions-bar">
+          <button class="btn" id="resetBtn">Reset</button>
+          <button class="btn primary" id="saveBtn">Save settings</button>
         </div>
-      </label>
-      <a href="privacy.html" target="_blank" rel="noopener" class="privacy-link">Read the privacy policy</a>
-    </section>
+      </main>
 
-    <!-- Connection -->
-    <section class="card">
-      <h2>GitHub connection</h2>
-      <p class="card-desc">Connect with a Personal Access Token. The token is stored locally on your device and never sent anywhere except github.com.</p>
+      <aside class="options-aside">
+        <section class="card aside-card safety-card" id="safety">
+          <div class="shield-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+          </div>
+          <h2>Private by design</h2>
+          <p>Everything runs in your browser. There is no backend, no analytics, and no ads.</p>
+          <ul class="safety-list">
+            <li><b>LeetCode cookies</b> stay in your browser and are only sent to leetcode.com.</li>
+            <li><b>GitHub token</b> is stored locally and sent only to api.github.com.</li>
+            <li><b>Your code</b> goes only to the repository you choose.</li>
+            <li><b>Reset</b> clears local settings and sync history.</li>
+          </ul>
+          <details class="mini-details">
+            <summary>Why does it need cookie access?</summary>
+            <p>LeetCode uses a session cookie to make requests as you. The extension reads it locally to fetch your own submissions. It never sends the cookie to the developer or to GitHub.</p>
+          </details>
+          <a href="privacy.html" target="_blank" rel="noopener" class="aside-link">Read privacy policy →</a>
+        </section>
 
-      <div class="field">
-        <label>Personal Access Token</label>
-        <div class="input-group">
-          <input type="password" id="token" placeholder="github_pat_… or ghp_…" autocomplete="off" />
-          <button class="btn" id="testBtn">Test</button>
-        </div>
-        <div class="hint">
-          Create a token at
-          <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens</a>
-          with <b>Contents (read &amp; write)</b> and <b>Metadata (read)</b> repository permissions.
-          Classic tokens need the <b>repo</b> scope.
-        </div>
-        <div id="userPill" style="margin-top:10px; display:none;"></div>
-      </div>
-    </section>
+        <section class="card aside-card">
+          <h2>Quick start</h2>
+          <ol class="quick-steps">
+            <li><b>Create a fine-grained token</b> with Contents read &amp; write.</li>
+            <li><b>Paste it above</b> and click Test, then choose your repo.</li>
+            <li><b>Submit on LeetCode</b> and your accepted solution is saved.</li>
+          </ol>
+        </section>
 
-    <!-- Repository -->
-    <section class="card">
-      <h2>Repository</h2>
-      <p class="card-desc">Where your solutions will be pushed. A folder <code>problems/&lt;number&gt;-&lt;slug&gt;/</code> is created for each problem.</p>
-
-      <div class="field">
-        <label>Repository name</label>
-        <input type="text" id="repoName" placeholder="leetcode-solutions" />
-      </div>
-
-      <div class="field">
-        <label>Branch</label>
-        <input type="text" id="branch" placeholder="main" />
-        <div class="hint">If this branch doesn't exist yet, the repo's default branch is used instead.</div>
-      </div>
-
-      <div class="check-row">
-        <input type="checkbox" id="createRepo" />
-        <div>
-          <div class="lbl">Create the repo automatically if it doesn't exist</div>
-          <div class="desc">A fresh private repo with a README will be created on first sync.</div>
-        </div>
-      </div>
-
-      <div class="check-row">
-        <input type="checkbox" id="repoPrivate" />
-        <div>
-          <div class="lbl">Make auto-created repos private</div>
-          <div class="desc">Recommended — keep your solutions to yourself unless you want to share.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Sync behavior -->
-    <section class="card">
-      <h2>Sync behaviour</h2>
-      <p class="card-desc">Control what gets pushed and how it's organised.</p>
-
-      <div class="check-row">
-        <input type="checkbox" id="autoPush" />
-        <div>
-          <div class="lbl">Auto-push on submit</div>
-          <div class="desc">When enabled, the extension pushes automatically. Turn off to pause syncing.</div>
-        </div>
-      </div>
-
-      <div class="check-row">
-        <input type="checkbox" id="pushOnlyAccepted" />
-        <div>
-          <div class="lbl">Only push accepted solutions</div>
-          <div class="desc">Skip wrong answers, compile errors and time-limit submissions.</div>
-        </div>
-      </div>
-
-      <div class="check-row">
-        <input type="checkbox" id="includeExamples" />
-        <div>
-          <div class="lbl">Include examples in the README</div>
-          <div class="desc">Extract example test cases from the problem statement.</div>
-        </div>
-      </div>
-
-      <div class="check-row">
-        <input type="checkbox" id="includeTags" />
-        <div>
-          <div class="lbl">Include topic tags</div>
-          <div class="desc">Add the LeetCode topic tags (arrays, dynamic programming, …) to the README.</div>
-        </div>
-      </div>
-
-      <div class="field" style="margin-top:14px;">
-        <label>Folder structure</label>
-        <select id="folderStructure">
-          <option value="numbered">Numbered — problems/0001-two-sum/</option>
-          <option value="flat">Flat — problems/two-sum/</option>
-          <option value="difficulty">By difficulty — problems/easy/0001-two-sum/</option>
-        </select>
-      </div>
-    </section>
-
-    <div class="actions-bar">
-      <button class="btn" id="resetBtn">Reset</button>
-      <button class="btn primary" id="saveBtn">Save settings</button>
+        <section class="card aside-card">
+          <h2>Permissions</h2>
+          <ul class="perm-list">
+            <li><b>storage</b> — settings, history and logs locally.</li>
+            <li><b>notifications</b> — sync success and failure messages.</li>
+            <li><b>cookies</b> — read your LeetCode session locally.</li>
+            <li><b>leetcode.com</b> — read your own problem data.</li>
+            <li><b>api.github.com</b> — write to your chosen repository.</li>
+          </ul>
+        </section>
+      </aside>
     </div>
+
+    <p class="footer-note">Not affiliated with LeetCode or GitHub. Your token and data stay under your control.</p>
   </div>
 
   <div class="toast" id="toast"></div>

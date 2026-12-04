@@ -3,101 +3,233 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeetCode GitHub Sync — Bulk Import</title>
+  <title>LeetCode GitHub Sync — Import Solved Problems</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="options-wrap">
+  <div class="options-wrap import-wrap">
     <header class="options-header">
-      <div class="logo">LC</div>
-      <div>
-        <h1>Bulk Import Past Solutions</h1>
-        <div class="sub">Import your previously-solved LeetCode problems to GitHub in one go</div>
+      <div class="logo"><img src="icons/icon.svg" alt="" /></div>
+      <div class="brand">
+        <div class="eyebrow">Import</div>
+        <h1>Import solved problems</h1>
+        <div class="sub">Bring previously accepted solutions into your GitHub repository.</div>
+      </div>
+      <div class="header-meta">
+        <span class="version-badge" data-version>v1.0.0</span>
+        <span class="status-badge"><span class="dot"></span> Reads only</span>
       </div>
     </header>
 
-    <!-- Step 1: Scan -->
-    <section class="card" id="scanCard">
-      <h2>1. Scan your LeetCode account</h2>
-      <p class="card-desc">
-        Click the button below to fetch the list of problems you've already solved on leetcode.com.
-        This uses your active LeetCode session — make sure you're logged in to leetcode.com in this browser.
-      </p>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <button class="btn primary" id="scanBtn">Scan my solved problems</button>
-        <span id="scanStatus" style="font-size:13px; color:var(--text-muted);"></span>
+    <div class="stepper" id="stepper" aria-label="Import progress">
+      <div class="step active" data-step="1">
+        <span class="step-num">1</span>
+        <span class="step-copy"><b>Scan</b><small>Find solved problems</small></span>
       </div>
-      <div id="scanError" style="display:none; margin-top:12px; padding:10px 14px; border-radius:8px; background:rgba(248,81,73,0.1); border:1px solid rgba(248,81,73,0.3); color:var(--red); font-size:13px; line-height:1.5;"></div>
-    </section>
-
-    <!-- Step 2: Select -->
-    <section class="card" id="selectCard" style="display:none;">
-      <h2>2. Select problems to import</h2>
-      <p class="card-desc" id="selectDesc">Found 0 solved problems.</p>
-
-      <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span style="font-size:12px; color:var(--text-muted);">Filter:</span>
-          <button class="btn filter-btn active" data-diff="all" style="padding:5px 12px; font-size:12px;">All</button>
-          <button class="btn filter-btn" data-diff="Easy" style="padding:5px 12px; font-size:12px;">Easy</button>
-          <button class="btn filter-btn" data-diff="Medium" style="padding:5px 12px; font-size:12px;">Medium</button>
-          <button class="btn filter-btn" data-diff="Hard" style="padding:5px 12px; font-size:12px;">Hard</button>
-        </div>
-        <div style="display:flex; gap:12px; align-items:center; margin-left:auto;">
-          <label class="check-row" style="padding:0;">
-            <input type="checkbox" id="skipSynced" checked style="width:16px; height:16px; accent-color:var(--accent);" />
-            <span style="font-size:12px;">Skip already synced</span>
-          </label>
-        </div>
+      <div class="step" data-step="2">
+        <span class="step-num">2</span>
+        <span class="step-copy"><b>Select</b><small>Choose up to 50</small></span>
       </div>
-
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <button class="btn" id="selectAllBtn" style="font-size:12px;">Select all visible</button>
-        <button class="btn" id="selectNoneBtn" style="font-size:12px;">Deselect all</button>
+      <div class="step" data-step="3">
+        <span class="step-num">3</span>
+        <span class="step-copy"><b>Import</b><small>Push to GitHub</small></span>
       </div>
-
-      <div id="problemList" style="max-height:400px; overflow-y:auto; border:1px solid var(--border-soft); border-radius:8px; background:var(--bg);">
+      <div class="step" data-step="4">
+        <span class="step-num">4</span>
+        <span class="step-copy"><b>Done</b><small>Review results</small></span>
       </div>
+    </div>
 
-      <div style="display:flex; gap:10px; align-items:center; margin-top:16px;">
-        <button class="btn green" id="importBtn">Import selected →</button>
-        <span id="importSummary" style="font-size:13px; color:var(--text-muted);"></span>
-      </div>
-    </section>
+    <div class="import-layout">
+      <main class="import-main">
+        <!-- Step 1: Scan -->
+        <section class="card" id="scanCard">
+          <div class="card-head">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+            </span>
+            <div>
+              <h2>Scan your LeetCode account</h2>
+              <p class="card-desc">
+                Fetch the list of problems you've already solved on leetcode.com.
+                This uses your active LeetCode session — make sure you're logged in to leetcode.com in this browser.
+              </p>
+            </div>
+          </div>
 
-    <!-- Step 3: Progress -->
-    <section class="card" id="progressCard" style="display:none;">
-      <h2>3. Importing…</h2>
-      <p class="card-desc" id="progressDesc">Preparing…</p>
+          <div class="trust-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <div><b>Reads only.</b> This never submits solutions or changes anything on your LeetCode account. Your cookies stay in your browser and are only sent to leetcode.com.</div>
+          </div>
 
-      <div style="background:var(--bg); border-radius:8px; height:24px; overflow:hidden; border:1px solid var(--border-soft); margin-bottom:12px;">
-        <div id="progressBar" style="background:linear-gradient(90deg, var(--accent), #ff6a00); height:100%; width:0%; transition:width 0.3s; border-radius:8px;"></div>
-      </div>
+          <div class="scan-actions">
+            <button class="btn primary" id="scanBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              Scan my solved problems
+            </button>
+            <span id="scanStatus"></span>
+          </div>
 
-      <div style="display:flex; gap:20px; margin-bottom:14px; font-size:13px;">
-        <span>Progress: <b id="progressCount" style="color:var(--text);">0 / 0</b></span>
-        <span style="color:var(--green);">✓ Synced: <b id="successCount">0</b></span>
-        <span style="color:var(--red);">✗ Failed: <b id="failCount">0</b></span>
-        <span style="color:var(--text-muted);">⏭ Skipped: <b id="skipCount">0</b></span>
-      </div>
+          <div id="scanError" class="alert err"></div>
+        </section>
 
-      <div style="display:flex; gap:8px; margin-bottom:14px;">
-        <button class="btn" id="stopBtn">Stop</button>
-      </div>
+        <!-- Step 2: Select -->
+        <section class="card" id="selectCard" style="display: none;">
+          <div class="card-head">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"></path>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+              </svg>
+            </span>
+            <div>
+              <h2>Select problems to import</h2>
+              <p class="card-desc" id="selectDesc">Found 0 solved problems.</p>
+            </div>
+          </div>
 
-      <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin-bottom:6px; font-weight:600;">Live log</div>
-      <div id="importLog" style="max-height:300px; overflow-y:auto; background:var(--bg); border:1px solid var(--border-soft); border-radius:8px; padding:10px; font-family:monospace; font-size:11.5px; line-height:1.6;"></div>
-    </section>
+          <div class="problem-toolbar">
+            <div class="filter-group">
+              <span>Filter</span>
+              <button class="btn filter-btn active" data-diff="all">All</button>
+              <button class="btn filter-btn" data-diff="Easy">Easy</button>
+              <button class="btn filter-btn" data-diff="Medium">Medium</button>
+              <button class="btn filter-btn" data-diff="Hard">Hard</button>
+            </div>
+            <div class="toolbar-right">
+              <label class="check-row">
+                <input type="checkbox" id="skipSynced" checked />
+                <span class="lbl">Skip already synced</span>
+              </label>
+            </div>
+          </div>
 
-    <!-- Step 4: Done -->
-    <section class="card" id="doneCard" style="display:none;">
-      <h2>✓ Import complete!</h2>
-      <p class="card-desc" id="doneDesc"></p>
-      <div style="display:flex; gap:10px;">
-        <a href="#" id="viewRepoBtn" target="_blank" rel="noopener" class="btn primary">View repository on GitHub</a>
-        <a href="#" id="doneCloseBtn" class="btn">Done</a>
-      </div>
-    </section>
+          <div class="import-limit-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 16v-4"></path>
+              <path d="M12 8h.01"></path>
+            </svg>
+            <span>Up to 50 problems per run. Requests are slowed down automatically, and you can run it again for more.</span>
+          </div>
+
+          <div class="select-tools">
+            <button class="btn small" id="selectAllBtn">Select first 50</button>
+            <button class="btn small" id="selectNoneBtn">Deselect all</button>
+          </div>
+
+          <div id="problemList" class="problem-list"></div>
+
+          <div class="select-actions">
+            <button class="btn green" id="importBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+              Import selected
+            </button>
+            <span id="importSummary">Select up to 50 problems</span>
+          </div>
+        </section>
+
+        <!-- Step 3: Progress -->
+        <section class="card" id="progressCard" style="display: none;">
+          <div class="card-head">
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-6.22-8.56"></path>
+                <path d="M21 3v6h-6"></path>
+              </svg>
+            </span>
+            <div>
+              <h2>Importing…</h2>
+              <p class="card-desc" id="progressDesc">Preparing…</p>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+
+          <div class="progress-stats">
+            <span>Progress: <b id="progressCount">0 / 0</b></span>
+            <span class="ok">✓ Synced: <b id="successCount">0</b></span>
+            <span class="err">✗ Failed: <b id="failCount">0</b></span>
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+            <button class="btn" id="stopBtn">Stop</button>
+          </div>
+
+          <div class="section-title" style="margin-bottom: 7px;"><span>Live log</span></div>
+          <div id="importLog" class="log-box"></div>
+        </section>
+
+        <!-- Step 4: Done -->
+        <section class="card" id="doneCard" style="display: none;">
+          <div class="card-head">
+            <span class="card-icon" style="background: var(--green-soft); border-color: rgba(63,185,80,.22); color: var(--green);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"></path>
+              </svg>
+            </span>
+            <div>
+              <h2>Import complete</h2>
+              <p class="card-desc" id="doneDesc"></p>
+            </div>
+          </div>
+
+          <div class="done-actions">
+            <a href="#" id="viewRepoBtn" target="_blank" rel="noopener" class="btn primary">View repository on GitHub</a>
+            <a href="#" id="doneCloseBtn" class="btn">Done</a>
+          </div>
+        </section>
+      </main>
+
+      <aside class="import-aside">
+        <section class="card aside-card safety-card">
+          <div class="shield-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+          </div>
+          <h2>Safe by default</h2>
+          <p>Import reads your own solved problems and pushes them to your chosen GitHub repository. It never submits or changes anything on LeetCode.</p>
+          <ul class="safety-list">
+            <li>Your cookies stay in your browser.</li>
+            <li>Up to 50 problems per run.</li>
+            <li>Requests are slowed down automatically.</li>
+            <li>You can stop at any time.</li>
+          </ul>
+          <details class="mini-details">
+            <summary>Why 50 per run?</summary>
+            <p>Smaller batches are kinder to LeetCode and less likely to hit rate limits. You can run the import again for more problems.</p>
+          </details>
+        </section>
+
+        <section class="card aside-card">
+          <h2>What gets imported</h2>
+          <ul class="safety-list">
+            <li>Your accepted solution code.</li>
+            <li>Problem statement and examples.</li>
+            <li>Difficulty and topic tags.</li>
+          </ul>
+          <p style="margin-top: 12px;">Each problem goes into its own folder under <code>problems/</code>.</p>
+        </section>
+      </aside>
+    </div>
+
+    <p class="footer-note">Not affiliated with LeetCode or GitHub. Only your own submissions are read.</p>
   </div>
 
   <div class="toast" id="toast"></div>

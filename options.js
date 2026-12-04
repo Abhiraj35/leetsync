@@ -1,7 +1,11 @@
 import { getSettings, setSettings, clearToken } from "./lib/storage.js";
-import { getUser, repoExists, createRepo } from "./lib/github.js";
+import { getUser } from "./lib/github.js";
 
 const $ = (id) => document.getElementById(id);
+
+document.querySelectorAll("[data-version]").forEach((el) => {
+  el.textContent = `v${chrome.runtime.getManifest().version}`;
+});
 
 function toast(msg, kind = "") {
   const t = $("toast");
@@ -133,3 +137,24 @@ $("resetBtn").addEventListener("click", async () => {
 });
 
 fillForm();
+
+// Highlight the nav link for the section currently in view.
+const navLinks = Array.from(document.querySelectorAll(".options-nav a[href^='#']"));
+const navSections = navLinks
+  .map((link) => document.querySelector(link.getAttribute("href")))
+  .filter(Boolean);
+
+if ("IntersectionObserver" in window && navSections.length) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach((link) => {
+          link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
+        });
+      });
+    },
+    { rootMargin: "-25% 0px -65% 0px", threshold: 0 }
+  );
+  navSections.forEach((section) => observer.observe(section));
+}

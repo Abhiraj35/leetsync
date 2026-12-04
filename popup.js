@@ -64,7 +64,7 @@ function renderHistory(history) {
 
 async function renderDebugLog() {
   const panel = $("debugPanel");
-  if (panel.style.display === "none") return;
+  if (!panel.classList.contains("open")) return;
   const log = await getLog();
   const box = $("debugLog");
   if (!log.length) {
@@ -121,39 +121,39 @@ function renderStatus(s) {
 $("testBtn").addEventListener("click", async () => {
   const btn = $("testBtn");
   const res = $("testResult");
+  const originalLabel = btn.innerHTML;
   btn.disabled = true;
   btn.innerHTML = `<span class="spinner"></span> Testing…`;
-  res.style.display = "block";
-  res.style.background = "var(--bg-soft)";
-  res.style.color = "var(--text)";
+  res.className = "test-result show";
   res.textContent = "Calling GitHub API…";
   try {
     const r = await chrome.runtime.sendMessage({ type: "TEST_CONNECTION" });
     if (r.ok) {
-      res.style.background = "rgba(46,160,67,0.12)";
-      res.style.color = "var(--green)";
-      res.textContent = `✓ Connected as ${r.username}\nRepo: ${r.owner}/${r.repo} ${r.repoExists ? "(exists)" : "(will be created on first sync)"}\nBranch: ${r.branch}`;
-      res.style.whiteSpace = "pre-line";
+      const repoState = r.repoExists
+        ? "(exists)"
+        : r.createRepoIfMissing
+          ? "(missing — will be created on first sync)"
+          : "(missing — create it on GitHub or enable auto-create)";
+      res.className = "test-result show ok";
+      res.textContent = `✓ Connected as ${r.username}\nRepo: ${r.owner}/${r.repo} ${repoState}\nBranch: ${r.branch}`;
     } else {
-      res.style.background = "rgba(248,81,73,0.12)";
-      res.style.color = "var(--red)";
+      res.className = "test-result show err";
       res.textContent = "✗ " + (r.error || "Failed");
     }
   } catch (e) {
-    res.style.background = "rgba(248,81,73,0.12)";
-    res.style.color = "var(--red)";
+    res.className = "test-result show err";
     res.textContent = "✗ " + e.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = "Test connection";
+    btn.innerHTML = originalLabel;
   }
 });
 
 $("showLog").addEventListener("click", async (e) => {
   e.preventDefault();
   const panel = $("debugPanel");
-  const isHidden = panel.style.display === "none";
-  panel.style.display = isHidden ? "block" : "none";
+  const isHidden = !panel.classList.contains("open");
+  panel.classList.toggle("open", isHidden);
   $("showLog").textContent = isHidden ? "Debug log ↑" : "Debug log →";
   if (isHidden) await renderDebugLog();
 });
@@ -175,6 +175,20 @@ $("openOptions").addEventListener("click", (e) => {
   chrome.runtime.openOptionsPage();
 });
 
+$("openOptionsTop")?.addEventListener("click", () => {
+  chrome.runtime.openOptionsPage();
+});
+
+$("openSafety")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: chrome.runtime.getURL("options.html#safety") });
+});
+
+$("openSafetyFooter")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: chrome.runtime.getURL("options.html#safety") });
+});
+
 $("importBtn").addEventListener("click", () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("import.html") });
 });
@@ -194,6 +208,9 @@ onSettingsChanged((changes) => {
 });
 
 async function init() {
+  document.querySelectorAll("[data-version]").forEach((el) => {
+    el.textContent = `v${chrome.runtime.getManifest().version}`;
+  });
   const s = await getSettings();
   window.__lastSettings = s;
   renderStatus(s);

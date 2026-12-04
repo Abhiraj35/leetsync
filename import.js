@@ -28,6 +28,15 @@ let allProblems = [];
 let syncedSlugs = [];
 let currentFilter = "all";
 let stopRequested = false;
+const MAX_IMPORT = 50;
+
+function setStep(step) {
+  document.querySelectorAll(".stepper .step").forEach((el) => {
+    const n = Number(el.dataset.step);
+    el.classList.toggle("active", n === step);
+    el.classList.toggle("done", n < step);
+  });
+}
 
 function toast(msg, kind = "") {
   const t = $("toast");
@@ -51,7 +60,7 @@ $("scanBtn").addEventListener("click", async () => {
   const btn = $("scanBtn");
   const status = $("scanStatus");
   const errBox = $("scanError");
-  errBox.style.display = "none";
+  errBox.classList.remove("show");
   btn.disabled = true;
   status.textContent = "Scanning…";
 
@@ -65,11 +74,12 @@ $("scanBtn").addEventListener("click", async () => {
     status.textContent = `Found ${allProblems.length} solved problems. ${syncedSlugs.length} already synced.`;
     $("scanCard").style.display = "none";
     $("selectCard").style.display = "block";
+    setStep(2);
     renderProblemList();
     toast(`Found ${allProblems.length} solved problems`, "ok");
   } catch (e) {
-    errBox.style.display = "block";
-    errBox.innerHTML = `<b>Scan failed:</b> ${escapeHtml(e.message)}<br/><br/>Make sure you are logged in to <a href="https://leetcode.com" target="_blank" rel="noopener" style="color:var(--accent);">leetcode.com</a> in this browser, then try again.`;
+    errBox.innerHTML = `<b>Scan failed:</b> ${escapeHtml(e.message)}<br/><br/>Make sure you are logged in to <a href="https://leetcode.com" target="_blank" rel="noopener">leetcode.com</a> in this browser, then try again.`;
+    errBox.classList.add("show");
     status.textContent = "Scan failed.";
   } finally {
     btn.disabled = false;
@@ -90,10 +100,14 @@ document.querySelectorAll(".filter-btn").forEach((btn) => {
 $("skipSynced").addEventListener("change", renderProblemList);
 
 $("selectAllBtn").addEventListener("click", () => {
-  document.querySelectorAll(".problem-item input[type=checkbox]").forEach((cb) => {
-    cb.checked = true;
+  const boxes = Array.from(document.querySelectorAll(".problem-item input[type=checkbox]"));
+  boxes.forEach((cb, index) => {
+    cb.checked = index < MAX_IMPORT;
   });
   updateSummary();
+  if (boxes.length > MAX_IMPORT) {
+    toast(`Selected the first ${MAX_IMPORT}. Run again for more.`, "warn");
+  }
 });
 
 $("selectNoneBtn").addEventListener("click", () => {
@@ -136,32 +150,31 @@ function renderProblemList() {
     .map((p) => {
       const isSynced = syncedSlugs.includes(p.titleSlug);
       return `
-        <label class="problem-item" style="display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--border-soft); cursor:pointer; transition:background 0.15s;">
-          <input type="checkbox" data-slug="${escapeHtml(p.titleSlug)}" checked style="width:16px; height:16px; accent-color:var(--accent); flex-shrink:0;" />
-          <span class="badge-pill ${escapeHtml(diffClass(p.difficulty))}" style="flex-shrink:0;">${escapeHtml(p.difficulty)}</span>
-          <span style="flex-shrink:0; color:var(--text-muted); font-size:12px; min-width:36px;">#${escapeHtml(p.frontendId)}</span>
-          <span style="flex:1; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(p.title)}</span>
-          ${isSynced ? '<span style="font-size:10px; color:var(--green); flex-shrink:0;">✓ synced</span>' : ""}
+        <label class="problem-item">
+          <input type="checkbox" data-slug="${escapeHtml(p.titleSlug)}" />
+          <span class="badge-pill ${escapeHtml(diffClass(p.difficulty))}">${escapeHtml(p.difficulty)}</span>
+          <span class="problem-number">#${escapeHtml(p.frontendId)}</span>
+          <span class="problem-title">${escapeHtml(p.title)}</span>
+          ${isSynced ? '<span class="problem-synced">✓ synced</span>' : ""}
         </label>
       `;
     })
     .join("");
 
-  // Make rows highlight on hover + update summary on change
-  list.querySelectorAll(".problem-item").forEach((label) => {
-    label.addEventListener("mouseenter", () => (label.style.background = "var(--bg-soft)"));
-    label.addEventListener("mouseleave", () => (label.style.background = "transparent"));
-    const cb = label.querySelector("input[type=checkbox]");
+  list.querySelectorAll(".problem-item input[type=checkbox]").forEach((cb) => {
     cb.addEventListener("change", updateSummary);
   });
 
-  $("importBtn").disabled = false;
   updateSummary();
 }
 
 function updateSummary() {
   const checked = document.querySelectorAll(".problem-item input[type=checkbox]:checked");
-  $("importSummary").textContent = `${checked.length} selected`;
+  const count = checked.length;
+  $("importSummary").textContent = count
+    ? `${count} selected · ${MAX_IMPORT} max per run`
+    : `Select up to ${MAX_IMPORT} problems`;
+  $("importBtn").disabled = count === 0 || count > MAX_IMPORT;
 }
 
 // ---- Step 3: Import ----
@@ -175,16 +188,20 @@ $("importBtn").addEventListener("click", async () => {
     toast("Select at least one problem to import.", "err");
     return;
   }
+  if (selectedProblems.length > MAX_IMPORT) {
+    toast(`Select ${MAX_IMPORT} or fewer per run.`, "err");
+    return;
+  }
 
   stopRequested = false;
   $("selectCard").style.display = "none";
   $("progressCard").style.display = "block";
   $("importLog").innerHTML = "";
+  setStep(3);
 
   const total = selectedProblems.length;
   let success = 0;
   let failed = 0;
-  let skipped = 0;
 
   $("progressDesc").textContent = `Importing ${total} solution${total === 1 ? "" : "s"}…`;
 
@@ -228,12 +245,10 @@ $("importBtn").addEventListener("click", async () => {
         difficulty: question?.difficulty || p.difficulty || "Unknown",
         tags: (question?.topicTags || []).map((t) => t.name),
         lang: detail.lang?.verboseName || li.name,
-        langSlug,
         ext: li.ext,
         code: detail.code,
         descriptionMd: question?.content ? htmlToMarkdown(question.content) : "",
         examples: question?.content ? extractExamples(question.content) : [],
-        hints: question?.hints || [],
         result: {
           accepted,
           statusCode: Number(detail.statusCode),
@@ -270,9 +285,16 @@ $("importBtn").addEventListener("click", async () => {
         logLine(`✗ #${p.frontendId} ${p.title} — ${err}`, "err");
       }
     } catch (e) {
-      failed++;
-      $("failCount").textContent = failed;
-      logLine(`✗ #${p.frontendId} ${p.title} — ${e.message}`, "err");
+      if (e.code === "LEETCODE_STOP") {
+        logLine(`⏸ ${e.message}`, "warn");
+        stopRequested = true;
+        $("stopBtn").disabled = true;
+        $("stopBtn").textContent = "Stopped";
+      } else {
+        failed++;
+        $("failCount").textContent = failed;
+        logLine(`✗ #${p.frontendId} ${p.title} — ${e.message}`, "err");
+      }
     }
 
     // Small delay between problems to be gentle on LeetCode + GitHub APIs
@@ -282,11 +304,12 @@ $("importBtn").addEventListener("click", async () => {
   }
 
   $("progressBar").style.width = "100%";
-  $("progressCount").textContent = `${success + failed + skipped} / ${total}`;
+  $("progressCount").textContent = `${success + failed} / ${total}`;
 
   // Show done card
   $("progressCard").style.display = "none";
   $("doneCard").style.display = "block";
+  setStep(4);
 
   const settings = await getSettings();
   const owner = settings.repoOwner || settings.githubUsername;
@@ -315,15 +338,20 @@ $("doneCloseBtn").addEventListener("click", (e) => {
 function logLine(text, kind = "") {
   const log = $("importLog");
   const line = document.createElement("div");
+  line.className = "log-line";
   const time = new Date().toLocaleTimeString([], { hour12: false });
-  const color = kind === "ok" ? "var(--green)" : kind === "err" ? "var(--red)" : kind === "warn" ? "var(--yellow)" : "var(--text)";
   const timeNode = document.createElement("span");
-  timeNode.style.color = "var(--text-dim)";
+  timeNode.className = "log-time";
   timeNode.textContent = time;
   const textNode = document.createElement("span");
-  textNode.style.color = color;
+  textNode.className = `log-text${kind ? ` ${kind}` : ""}`;
   textNode.textContent = text;
   line.append(timeNode, document.createTextNode(" "), textNode);
   log.appendChild(line);
   log.scrollTop = log.scrollHeight;
 }
+
+document.querySelectorAll("[data-version]").forEach((el) => {
+  el.textContent = `v${chrome.runtime.getManifest().version}`;
+});
+setStep(1);

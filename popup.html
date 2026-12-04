@@ -9,17 +9,23 @@
 <body>
   <div class="popup">
     <header class="popup-header">
-      <div class="logo">LC</div>
-      <div>
+      <div class="logo"><img src="icons/icon.svg" alt="" /></div>
+      <div class="brand">
         <h1>LeetCode GitHub Sync</h1>
         <div class="sub" id="statusSub">Checking status…</div>
       </div>
+      <button class="icon-btn" id="openOptionsTop" title="Settings" aria-label="Open settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.09A1.7 1.7 0 0 0 10.1 3V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09A1.7 1.7 0 0 0 21 10.1h.09a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"></path>
+        </svg>
+      </button>
     </header>
 
     <div class="popup-body">
       <div class="status-card">
         <div class="status-dot" id="statusDot"></div>
-        <div style="flex:1">
+        <div class="status-copy">
           <div class="label" id="statusLabel">Loading…</div>
           <div class="meta" id="statusMeta"></div>
         </div>
@@ -47,32 +53,64 @@
         </label>
       </div>
 
-      <div style="display:flex; gap:8px;">
-        <button class="btn" id="testBtn" style="flex:1">Test connection</button>
-        <button class="btn" id="importBtn" style="flex:1">Import past solutions</button>
+      <div class="quick-actions">
+        <button class="btn" id="testBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <path d="M22 4 12 14.01l-3-3"></path>
+          </svg>
+          Test connection
+        </button>
+        <button class="btn" id="importBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <path d="M7 10l5 5 5-5"></path>
+            <path d="M12 15V3"></path>
+          </svg>
+          Bulk import
+        </button>
       </div>
-      <div id="testResult" style="display:none; font-size:11px; padding:8px 10px; border-radius:6px; line-height:1.5;"></div>
 
-      <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
+      <div id="testResult" class="test-result"></div>
+
+      <div class="section-title">
         <span>Recent activity</span>
-        <a href="#" id="showLog" style="font-size:10px; color:var(--accent); text-decoration:none; font-weight:600;">Debug log →</a>
-      </div>
-      <div class="history" id="historyList">
-        <div class="empty">No submissions synced yet.</div>
+        <a href="#" id="showLog">Debug log →</a>
       </div>
 
-      <div id="debugPanel" style="display:none;">
-        <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>Debug log (newest first)</span>
-          <a href="#" id="clearLog" style="font-size:10px; color:var(--text-muted); text-decoration:none;">clear</a>
+      <div class="history" id="historyList">
+        <div class="empty">No submissions synced yet.<br />Solve a problem on LeetCode to get started.</div>
+      </div>
+
+      <div id="debugPanel" class="debug-panel">
+        <div class="section-title" style="margin-bottom: 6px;">
+          <span>Debug log · newest first</span>
+          <a href="#" id="clearLog">clear</a>
         </div>
-        <div id="debugLog" style="max-height:220px; overflow-y:auto; background:var(--bg); border:1px solid var(--border-soft); border-radius:6px; padding:6px; font-family:monospace; font-size:10.5px; line-height:1.5;"></div>
+        <div id="debugLog"></div>
+      </div>
+
+      <div class="trust-strip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+        <span>Runs locally · No tracking ·</span>
+        <a href="#" id="openSafety">Is this safe?</a>
       </div>
     </div>
 
     <footer class="popup-footer">
-      <a href="#" id="openRepo" target="_blank" rel="noopener">View repo</a>
-      <a href="#" id="openOptions" class="primary">Settings</a>
+      <a href="#" id="openRepo">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .7a11.3 11.3 0 0 0-3.57 22c.57.1.78-.25.78-.55v-2.14c-3.17.69-3.84-1.35-3.84-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.96.1-.74.4-1.25.72-1.54-2.53-.29-5.2-1.27-5.2-5.64 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.15 1.17a10.9 10.9 0 0 1 5.74 0c2.18-1.48 3.14-1.17 3.14-1.17.63 1.57.24 2.73.12 3.02.74.8 1.18 1.82 1.18 3.07 0 4.38-2.68 5.35-5.22 5.63.41.35.77 1.05.77 2.12v3.14c0 .3.2.66.79.55A11.3 11.3 0 0 0 12 .7Z"></path>
+        </svg>
+        View repo
+      </a>
+      <div class="footer-links">
+        <a href="#" id="openSafetyFooter">Help</a>
+        <a href="#" id="openOptions" class="primary">Settings</a>
+      </div>
     </footer>
   </div>
 

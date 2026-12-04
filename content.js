@@ -47,11 +47,6 @@
         content
         difficulty
         topicTags { name }
-        codeSnippets { lang langSlug code }
-        exampleTestcases
-        sampleTestCase
-        hints
-        stats
       }
     }`;
 
@@ -78,7 +73,6 @@
         runtimeDisplay
         memoryDisplay
         lang { name verboseName }
-        question { questionId titleSlug }
       }
     }`;
 
@@ -415,12 +409,10 @@
           difficulty: question?.difficulty || "Unknown",
           tags: (question?.topicTags || []).map((t) => t.name),
           lang: detail.lang?.verboseName || li.name,
-          langSlug,
           ext: li.ext,
           code: detail.code || "",
           descriptionMd: question?.content ? htmlToMarkdown(question.content) : "",
           examples: question?.content ? extractExamples(question.content) : [],
-          hints: question?.hints || [],
           result: {
             accepted,
             statusCode: Number(detail.statusCode),
@@ -444,7 +436,7 @@
           pill.className = "lc-sync-pill synced";
           pill.innerHTML = "\u2713 Synced";
           pill.title = "Click to view on GitHub";
-          pill.onclick = () => window.open(resp.solutionUrl || resp.repoUrl, "_blank");
+          pill.onclick = () => window.open(resp.solutionUrl, "_blank");
           pill.style.display = "inline-flex";
           btn.style.display = "none";
         } else {
@@ -583,12 +575,10 @@
       difficulty: question?.difficulty || "Unknown",
       tags: (question?.topicTags || []).map((t) => t.name),
       lang: li.name,
-      langSlug,
       ext: li.ext,
       code,
       descriptionMd,
       examples,
-      hints: question?.hints || [],
       result: {
         accepted: result.statusCode === 10,
         statusCode: result.statusCode,

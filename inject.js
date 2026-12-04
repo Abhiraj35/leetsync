@@ -15,7 +15,7 @@
   // Announce that the hook is alive.
   window.postMessage({ source: "lc-github-sync-inject", type: "INJECT_ALIVE" }, "*");
 
-  const pendingSubmissions = []; // { slug, code, lang, langSlug, submittedAt, submissionId }
+  const pendingSubmissions = []; // { slug, code, langSlug, submittedAt, submissionId }
   const emittedSubmissionIds = new Set();
 
   function rememberSubmission(submission) {
@@ -101,7 +101,6 @@
         rememberSubmission({
           slug,
           code: body.typed_code || body.code || "",
-          lang: body.lang || "",
           langSlug: body.lang || "",
           submittedAt: Date.now(),
         });
@@ -182,7 +181,6 @@
         rememberSubmission({
           slug,
           code: parsed.typed_code || parsed.code || "",
-          lang: parsed.lang || "",
           langSlug: parsed.lang || "",
           submittedAt: Date.now(),
         });

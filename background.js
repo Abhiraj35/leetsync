@@ -222,6 +222,7 @@ async function testConnection() {
     owner,
     repo: s.repoName,
     repoExists: exists,
+    createRepoIfMissing: s.createRepoIfMissing,
     branch: s.branch,
   };
 }
@@ -295,9 +296,9 @@ async function handleSubmission(q, manual = false) {
         await new Promise((r) => setTimeout(r, 1500));
       } catch (e) {
         const msg = e.message || "";
-        // Fine-grained tokens can't create repos — give a targeted hint.
+        // Token is missing repository creation permission — give a targeted hint.
         if (msg.includes("Resource not accessible") || msg.includes("not accessible by personal access token")) {
-          const hint = `Could not auto-create repo "${repoName}". Fine-grained tokens can't create repositories — either create the repo manually at github.com/new, or switch to a classic token with the "repo" scope.`;
+          const hint = `Could not auto-create repo "${repoName}". Your token needs Administration: Read and write (or Repository creation) with All repositories access. The easiest fix is to create the repo manually at github.com/new, or use a classic token with the "repo" scope.`;
           await log("createRepo blocked by token permissions", { error: msg });
           throw new Error(hint);
         }
